@@ -125,7 +125,7 @@ class PatadminServiceImpl implements PatadminServiceInternal {
             throw new ErrorsException(Errors.ConcernClosed);
         }
 
-        if (!group.getType().isTreatment()) {
+        if (group.getType() == null || !group.getType().isTreatment()) {
             throw new ErrorsException(Errors.NotTreatment);
         }
 
