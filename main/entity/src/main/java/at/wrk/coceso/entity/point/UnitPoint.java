@@ -47,12 +47,14 @@ public class UnitPoint implements Point {
   @JsonView(JsonViews.PointMinimal.class)
   @Override
   public String getInfo() {
+    fill();
     return StringUtils.isBlank(additional) ? call : call + "\n" + additional;
   }
 
   @JsonView(JsonViews.PointMinimal.class)
   @Override
   public LatLng getCoordinates() {
+    fill();
     return coordinates;
   }
 
