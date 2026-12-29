@@ -106,7 +106,7 @@ public class RegistrationController {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
         addIncidentsWithIncomingPatientsAndNotYetTreatedToMap(map, incoming, patientsInTreatment);
-        map.addAttribute("treatment", Initializer.init(patientsInTreatment, Patient::getId));
+        map.addAttribute("treatment", Initializer.initGroups(patientsInTreatment));
         return "patadmin/registration/group";
     }
 
