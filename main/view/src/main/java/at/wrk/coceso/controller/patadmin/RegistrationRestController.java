@@ -50,7 +50,7 @@ public class RegistrationRestController {
     return Initializer.initGroups(registrationService.getForAutocomplete(concern, query, field));
   }
 
-  @PreAuthorize("@auth.hasPermission(#concern, 'PatadminRegistration')")
+  @PreAuthorize("@auth.hasPermission(#concern, 'Patadmin')")
   @Transactional
   @JsonView(JsonViews.Patadmin.class)
   @RequestMapping(value = "groups", produces = "application/json", method = RequestMethod.GET)
