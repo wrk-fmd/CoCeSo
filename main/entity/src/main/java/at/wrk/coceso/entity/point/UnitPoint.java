@@ -47,12 +47,14 @@ public class UnitPoint implements Point {
   @JsonView(JsonViews.PointMinimal.class)
   @Override
   public String getInfo() {
+    fill();
     return StringUtils.isBlank(additional) ? call : call + "\n" + additional;
   }
 
   @JsonView(JsonViews.PointMinimal.class)
   @Override
   public LatLng getCoordinates() {
+    fill();
     return coordinates;
   }
 
@@ -60,13 +62,13 @@ public class UnitPoint implements Point {
    * This should be filled dynamically, because home points can change.
    * Anyway it should be changed to an explicit resolving in the future, instead of being called in a getter.
    */
-  private void fill() {
+  private synchronized void fill() {
     if (!filled && (call == null || coordinates == null) && !isEmpty()) {
       // Never try to fill more than once
       filled = true;
 
       Unit unit = PointDataResolver.getUnitById(id);
-      if (unit != null && unit.getType().isTreatment()) {
+      if (unit != null && unit.getType() != null && unit.getType().isTreatment()) {
         call = unit.getCall();
 
         // The position of the referred unit should never be another UnitPoint, as this might lead to endless recursion
