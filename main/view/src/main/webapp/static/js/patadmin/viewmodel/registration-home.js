@@ -65,11 +65,22 @@ define([
       .replace("|0|", vm.treatmentCount)
       .replace("|1|", vm.transportCount);
 
-    // Incoming: Task/Transport incidents where ao is a treatment unit.
+    // IDs of all patients with an active Treatment incident
+    var patientIdsInTreatment = ko.pureComputed(function() {
+      var ids = {};
+      $.each(incidents.models(), function(id, inc) {
+        if (inc.type() === "Treatment" && inc.state() !== "Done" && inc.patient()) {
+          ids[inc.patient()] = true;
+        }
+      });
+      return ids;
+    });
+
+    // Incoming: Task/Transport incidents where ao is a treatment unit and the patient is not yet in treatment.
     // Returns enriched objects ready for the template.
     // Uses ko.computed (not pure) because fetchUnknown is a side effect.
     vm.incomingIncidents = ko.computed(function() {
-      var result = [];
+      var result = [], inTreatment = patientIdsInTreatment();
       $.each(incidents.models(), function(id, inc) {
         var type = inc.type();
         if (type !== "Task" && type !== "Transport") {
@@ -80,6 +91,9 @@ define([
         }
         var ao = inc.ao();
         if (!ao || ao["@type"] !== "unit") {
+          return;
+        }
+        if (inc.patient() && inTreatment[inc.patient()]) {
           return;
         }
         units.fetchUnknown(ao.id);
